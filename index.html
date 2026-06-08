@@ -1,0 +1,592 @@
+<!DOCTYPE html>
+<html lang="ko">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>FIFA World Cup 2026 - Math Squad Rush</title>
+<style>
+body {
+  margin: 0;
+  font-family: 'Segoe UI', -apple-system, BlinkMacSystemFont, sans-serif;
+  background: radial-gradient(circle at center, #002f13 0%, #001508 70%, #000000 100%);
+  color: white;
+  display: flex;
+  justify-content: center;
+  align-items: center;
+  height: 100vh;
+  overflow: hidden;
+}
+
+.game {
+  width: 500px;
+  padding: 30px;
+  border-radius: 28px;
+  background: linear-gradient(180deg, #022510 0%, #011409 100%);
+  box-shadow: 0 20px 60px rgba(0, 255, 128, 0.25), 0 0 40px rgba(255, 204, 0, 0.1);
+  border: 2px solid #ffcc00;
+  position: relative;
+}
+
+.menu-btn {
+  position: absolute;
+  top: 25px;
+  right: 30px;
+  padding: 10px 20px;
+  font-size: 14px;
+  font-weight: 900;
+  background: linear-gradient(45deg, #ffcc00, #ff9100);
+  color: #000;
+  border: none;
+  border-radius: 50px;
+  cursor: pointer;
+  box-shadow: 0 4px 15px rgba(255,204,0,0.4);
+  z-index: 10;
+  transition: all 0.2s ease-in-out;
+  text-transform: uppercase;
+}
+
+.start-screen {
+  text-align: center;
+  padding: 10px 0;
+}
+.start-screen h1 {
+  font-size: 40px;
+  font-weight: 900;
+  margin-bottom: 5px;
+  background: linear-gradient(45deg, #fff, #ffcc00, #00ff88);
+  -webkit-background-clip: text;
+  -webkit-text-fill-color: transparent;
+}
+.subtitle { color: #8fa899; font-size: 15px; margin-bottom: 25px; }
+
+.difficulty-section {
+  background: rgba(0, 0, 0, 0.3);
+  padding: 15px;
+  border-radius: 16px;
+  margin-bottom: 25px;
+  border: 1px solid rgba(255, 255, 255, 0.1);
+}
+.diff-title { font-size: 16px; font-weight: bold; margin-bottom: 12px; color: #00ff88; }
+.diff-btns { display: flex; justify-content: center; gap: 10px; }
+.diff-btn {
+  padding: 10px 20px; font-size: 14px; font-weight: bold; border-radius: 8px; border: 2px solid #142b1c;
+  background: #072e18; color: #fff; cursor: pointer; transition: all 0.2s;
+}
+.diff-btn.active {
+  background: #ffcc00; color: #000; border-color: #ff9100; box-shadow: 0 0 10px rgba(255, 204, 0, 0.5);
+}
+
+.top {
+  display: flex;
+  justify-content: space-between;
+  margin-top: 50px; 
+  margin-bottom: 25px;
+  font-size: 19px;
+  font-weight: bold;
+}
+.cleared { color: #00ff88; }
+.score { color: #ffcc00; }
+
+.player-card {
+  background: rgba(255, 255, 255, 0.04);
+  border-radius: 20px;
+  padding: 20px;
+  text-align: center;
+  margin-bottom: 20px;
+  border: 1px solid rgba(255, 204, 0, 0.2);
+}
+
+.player-img-box {
+  width: 120px;
+  height: 120px;
+  border-radius: 50%;
+  background: #ffffff;
+  margin: 0 auto 15px;
+  overflow: hidden;
+  border: 3px solid #ffcc00;
+  display: flex;
+  justify-content: center;
+  align-items: center;
+  padding: 12px;
+  box-shadow: inset 0 0 10px rgba(0,0,0,0.1);
+}
+.player-img-box img { width: 95%; height: 95%; object-fit: contain; }
+
+.player-name { font-size: 28px; font-weight: 800; margin-bottom: 8px; color: #ffffff; }
+.player-info { font-size: 15px; color: #a4bfae; }
+.player-nation { font-size: 16px; color: #00ff88; font-weight: bold; margin-top: 6px; }
+
+.question {
+  text-align: center;
+  font-size: 19px;
+  margin: 20px 0;
+  font-weight: 700;
+  color: #ffcc00;
+  background: rgba(0,0,0,0.3);
+  padding: 15px;
+  border-radius: 12px;
+  line-height: 1.5;
+  border: 1px solid rgba(255, 204, 0, 0.3);
+}
+
+.choices { display: grid; grid-template-columns: 1fr 1fr; gap: 15px; }
+
+button.choice {
+  padding: 20px; font-size: 22px; font-weight: bold; border: 2px solid transparent;
+  border-radius: 16px; background: #072e18; color: #fff; cursor: pointer; transition: all 0.2s;
+}
+button.choice:hover { background: #0b4223; border-color: #00ff88; }
+
+.correct { background: #00e676 !important; color: #000 !important; }
+.wrong { background: #ff1744 !important; color: #fff !important; }
+
+.modal {
+  position: fixed; top: 0; left: 0; width: 100%; height: 100%;
+  background: rgba(0, 5, 2, 0.95); display: flex; justify-content: center; align-items: center; z-index: 100;
+}
+.modal-content {
+  width: 440px; max-height: 80vh; background: #02170b; border-radius: 28px; padding: 30px; overflow-y: auto; border: 2px solid #ffcc00;
+}
+.modal-title { font-size: 24px; font-weight: 900; text-align: center; margin-bottom: 25px; color: #ffcc00; }
+.nation-group { margin-bottom: 25px; }
+.nation-name { font-size: 18px; font-weight: bold; margin-bottom: 12px; color: #ffffff; border-left: 4px solid #00ff88; padding-left: 10px; }
+
+.grid-list { display: grid; grid-template-columns: repeat(3, 1fr); gap: 10px; }
+.list-item {
+  aspect-ratio: 1.2; border-radius: 12px; display: flex; flex-direction: column;
+  justify-content: center; align-items: center; font-size: 11px; font-weight: bold; text-align: center; padding: 5px;
+}
+.locked { background: #010d06 !important; color: #183322 !important; border: 1px dashed #142b1c; }
+
+.unlocked.korea { background: #e31c20; color: white; }
+.unlocked.england { background: #ffffff; color: #002040; border: 1px solid #ccc; }
+.unlocked.france { background: #002395; color: white; }
+.unlocked.argentina { background: #74ACDF; color: #003870; border: 1px solid #fff; }
+.unlocked.brazil { background: #FED100; color: #009B3A; }
+.unlocked.germany { background: #000000; color: #FFCE00; border: 1px solid #DD0000; }
+.unlocked.japan { background: #003371; color: white; }
+
+.big-btn { margin-top: 5px; padding: 16px 45px; font-size: 18px; font-weight: 900; border-radius: 50px; background: linear-gradient(45deg, #ffcc00, #ff9100); color: black; border: none; cursor: pointer; box-shadow: 0 4px 15px rgba(255,204,0,0.3); }
+.close-btn { width: 100%; padding: 15px; margin-top: 20px; background: #052614; color: #ffcc00; border: 1px solid #ffcc00; border-radius: 14px; cursor: pointer; font-weight: bold; }
+.hidden { display: none !important; }
+</style>
+</head>
+<body>
+
+<div class="game" id="gameWindow">
+  <button class="menu-btn hidden" id="menuBtn" onclick="openModal()">국가별 명단</button>
+
+  <div class="start-screen" id="startScreen">
+    <div style="font-size: 60px; margin-bottom: 10px;">🏆</div>
+    <h1>FIFA WORLD CUP</h1>
+    <div class="subtitle">2026 MATH SQUAD MASTER</div>
+    
+    <div class="difficulty-section">
+      <div class="diff-title">연산 난이도를 선택하세요</div>
+      <div class="diff-btns">
+        <button class="diff-btn active" onclick="setDifficulty('easy', this)">프로 (쉬움)</button>
+        <button class="diff-btn" onclick="setDifficulty('normal', this)">월드클래스 (보통)</button>
+        <button class="diff-btn" onclick="setDifficulty('hard', this)">레전드 (어려움)</button>
+      </div>
+    </div>
+
+    <button class="big-btn" onclick="startGame()">대회 시작</button>
+  </div>
+
+  <div class="play-screen hidden" id="playScreen">
+    <div class="top">
+      <div class="cleared">🏃 영입 성공: <span id="clearedCount">0</span> / <span id="totalCount">0</span> 명</div>
+      <div class="score">🏆 SCORE: <span id="score">0</span></div>
+    </div>
+
+    <div class="player-card">
+      <div class="player-img-box">
+        <img id="pImg" src="" alt="클럽 로고">
+      </div>
+      <div class="player-name" id="pName">-</div>
+      <div class="player-info"><span id="pClub">-</span> | <span id="pPos">-</span></div>
+      <div class="player-nation" id="pNation">-</div>
+    </div>
+
+    <div class="question" id="mathQuestion">문제를 생성 중입니다...</div>
+    <div class="choices" id="choices"></div>
+  </div>
+</div>
+
+<div class="modal hidden" id="listModal">
+  <div class="modal-content">
+    <div class="modal-title">🏅 2026 월드컵 엔트리 도감</div>
+    <div id="modalNationContainer"></div>
+    <button class="close-btn" onclick="closeModal()">스타디움으로 복귀</button>
+  </div>
+</div>
+
+<script>
+// 선수의 실제 소속팀 로고 링크(api-sports CDN 및 미디어 자산)가 탑재된 1~182 통합 스쿼드
+const players = [
+  // 1. 대한민국 대표팀 (korea)
+  { id: 1, name: "조현우", number: 21, pos: "GK", club: "울산 HD", nationName: "대한민국", nationKey: "korea", img: "https://media.api-sports.io/football/teams/9821.png" },
+  { id: 2, name: "송범근", number: 1, pos: "GK", club: "쇼난 벨마레", nationName: "대한민국", nationKey: "korea", img: "https://media.api-sports.io/football/teams/3501.png" },
+  { id: 3, name: "황인재", number: 12, pos: "GK", club: "포항 스틸러스", nationName: "대한민국", nationKey: "korea", img: "https://media.api-sports.io/football/teams/2944.png" },
+  { id: 4, name: "김민재", number: 4, pos: "DF", club: "바이에른 뮌헨", nationName: "대한민국", nationKey: "korea", img: "https://media.api-sports.io/football/teams/157.png" },
+  { id: 5, name: "김영권", number: 19, pos: "DF", club: "울산 HD", nationName: "대한민국", nationKey: "korea", img: "https://media.api-sports.io/football/teams/9821.png" },
+  { id: 6, name: "정승현", number: 15, pos: "DF", club: "알 와슬", nationName: "대한민국", nationKey: "korea", img: "https://media.api-sports.io/football/teams/4826.png" },
+  { id: 7, name: "조유민", number: 3, pos: "DF", club: "샤르자", nationName: "대한민국", nationKey: "korea", img: "https://media.api-sports.io/football/teams/4825.png" },
+  { id: 8, name: "설영우", number: 22, pos: "DF", club: "츠르베나 즈베즈다", nationName: "대한민국", nationKey: "korea", img: "https://media.api-sports.io/football/teams/3436.png" },
+  { id: 9, name: "김진수", number: 23, pos: "DF", club: "전북 현대", nationName: "대한민국", nationKey: "korea", img: "https://media.api-sports.io/football/teams/2942.png" },
+  { id: 10, name: "이명재", number: 2, pos: "DF", club: "울산 HD", nationName: "대한민국", nationKey: "korea", img: "https://media.api-sports.io/football/teams/9821.png" },
+  { id: 11, name: "황재원", number: 16, pos: "DF", club: "대구 FC", nationName: "대한민국", nationKey: "korea", img: "https://media.api-sports.io/football/teams/2945.png" },
+  { id: 12, name: "최우진", number: 14, pos: "DF", club: "인천 유나이티드", nationName: "대한민국", nationKey: "korea", img: "https://media.api-sports.io/football/teams/2946.png" },
+  { id: 13, name: "황인범", number: 6, pos: "MF", club: "페예노르트", nationName: "대한민국", nationKey: "korea", img: "https://media.api-sports.io/football/teams/610.png" },
+  { id: 14, name: "이재성", number: 10, pos: "MF", club: "마인츠", nationName: "대한민국", nationKey: "korea", img: "https://media.api-sports.io/football/teams/166.png" },
+  { id: 15, name: "이강인", number: 18, pos: "MF", club: "PSG", nationName: "대한민국", nationKey: "korea", img: "https://media.api-sports.io/football/teams/85.png" },
+  { id: 16, name: "백승호", number: 8, pos: "MF", club: "버밍엄 시티", nationName: "대한민국", nationKey: "korea", img: "https://media.api-sports.io/football/teams/53.png" },
+  { id: 17, name: "정우영", number: 5, pos: "MF", club: "울산 HD", nationName: "대한민국", nationKey: "korea", img: "https://media.api-sports.io/football/teams/9821.png" },
+  { id: 18, name: "홍현석", number: 13, pos: "MF", club: "마인츠", nationName: "대한민국", nationKey: "korea", img: "https://media.api-sports.io/football/teams/166.png" },
+  { id: 19, name: "박용우", number: 17, pos: "MF", club: "알 아인", nationName: "대한민국", nationKey: "korea", img: "https://media.api-sports.io/football/teams/4823.png" },
+  { id: 20, name: "엄지성", number: 20, pos: "MF", club: "스완지 시티", nationName: "대한민국", nationKey: "korea", img: "https://media.api-sports.io/football/teams/76.png" },
+  { id: 21, name: "배준호", number: 15, pos: "MF", club: "스토크 시티", nationName: "대한민국", nationKey: "korea", img: "https://media.api-sports.io/football/teams/75.png" },
+  { id: 22, name: "손흥민", number: 7, pos: "FW", club: "토트넘", nationName: "대한민국", nationKey: "korea", img: "https://media.api-sports.io/football/teams/47.png" },
+  { id: 23, name: "황희찬", number: 11, pos: "FW", club: "울버햄튼", nationName: "대한민국", nationKey: "korea", img: "https://media.api-sports.io/football/teams/39.png" },
+  { id: 24, name: "조규성", number: 9, pos: "FW", club: "미트윌란", nationName: "대한민국", nationKey: "korea", img: "https://media.api-sports.io/football/teams/379.png" },
+  { id: 25, name: "오세훈", number: 18, pos: "FW", club: "마치다 젤비아", nationName: "대한민국", nationKey: "korea", img: "https://media.api-sports.io/football/teams/9826.png" },
+  { id: 26, name: "주민규", number: 20, pos: "FW", club: "울산 HD", nationName: "대한민국", nationKey: "korea", img: "https://media.api-sports.io/football/teams/9821.png" },
+
+  // 2. 잉글랜드 대표팀 (england)
+  { id: 27, name: "조던 픽포드", number: 1, pos: "GK", club: "에버튼", nationName: "잉글랜드", nationKey: "england", img: "https://media.api-sports.io/football/teams/45.png" },
+  { id: 28, name: "딘 헨더슨", number: 13, pos: "GK", club: "크리스탈 팰리스", nationName: "잉글랜드", nationKey: "england", img: "https://media.api-sports.io/football/teams/52.png" },
+  { id: 29, name: "아론 램스데일", number: 22, pos: "GK", club: "사우스햄튼", nationName: "잉글랜드", nationKey: "england", img: "https://media.api-sports.io/football/teams/41.png" },
+  { id: 30, name: "존 스톤스", number: 5, pos: "DF", club: "맨체스터 시티", nationName: "잉글랜드", nationKey: "england", img: "https://media.api-sports.io/football/teams/50.png" },
+  { id: 31, name: "카일 워커", number: 2, pos: "DF", club: "맨체스터 시티", nationName: "잉글랜드", nationKey: "england", img: "https://media.api-sports.io/football/teams/50.png" },
+  { id: 32, name: "마크 게히", number: 6, pos: "DF", club: "크리스탈 팰리스", nationName: "잉글랜드", nationKey: "england", img: "https://media.api-sports.io/football/teams/52.png" },
+  { id: 33, name: "트렌트 알렉산더-아놀드", number: 8, pos: "DF", club: "리버풀", nationName: "잉글랜드", nationKey: "england", img: "https://media.api-sports.io/football/teams/40.png" },
+  { id: 34, name: "키어런 트리피어", number: 12, pos: "DF", club: "뉴캐슬", nationName: "잉글랜드", nationKey: "england", img: "https://media.api-sports.io/football/teams/34.png" },
+  { id: 35, name: "에즈리 콘사", number: 14, pos: "DF", club: "아스톤 빌라", nationName: "잉글랜드", nationKey: "england", img: "https://media.api-sports.io/football/teams/66.png" },
+  { id: 36, name: "조 고메즈", number: 3, pos: "DF", club: "리버풀", nationName: "잉글랜드", nationKey: "england", img: "https://media.api-sports.io/football/teams/40.png" },
+  { id: 37, name: "루이스 덩크", number: 15, pos: "DF", club: "브라이튼", nationName: "잉글랜드", nationKey: "england", img: "https://media.api-sports.io/football/teams/51.png" },
+  { id: 38, name: "루크 쇼", number: 23, pos: "DF", club: "맨체스터 유나이티드", nationName: "잉글랜드", nationKey: "england", img: "https://media.api-sports.io/football/teams/33.png" },
+  { id: 39, name: "주드 벨링엄", number: 10, pos: "MF", club: "레알 마드리드", nationName: "잉글랜드", nationKey: "england", img: "https://media.api-sports.io/football/teams/541.png" },
+  { id: 40, name: "데클란 라이스", number: 4, pos: "MF", club: "아스날", nationName: "잉글랜드", nationKey: "england", img: "https://media.api-sports.io/football/teams/42.png" },
+  { id: 41, name: "필 포든", number: 11, pos: "MF", club: "맨체스터 시티", nationName: "잉글랜드", nationKey: "england", img: "https://media.api-sports.io/football/teams/50.png" },
+  { id: 42, name: "코너 갤러거", number: 16, pos: "MF", club: "AT 마드리드", nationName: "잉글랜드", nationKey: "england", img: "https://media.api-sports.io/football/teams/530.png" },
+  { id: 43, name: "코비 마이누", number: 26, pos: "MF", club: "맨체스터 유나이티드", nationName: "잉글랜드", nationKey: "england", img: "https://media.api-sports.io/football/teams/33.png" },
+  { id: 44, name: "콜 파머", number: 24, pos: "MF", club: "첼시", nationName: "잉글랜드", nationKey: "england", img: "https://media.api-sports.io/football/teams/49.png" },
+  { id: 45, name: "아담 워튼", number: 25, pos: "MF", club: "크리스탈 팰리스", nationName: "잉글랜드", nationKey: "england", img: "https://media.api-sports.io/football/teams/52.png" },
+  { id: 46, name: "해리 케인", number: 9, pos: "FW", club: "바이에른 뮌헨", nationName: "잉글랜드", nationKey: "england", img: "https://media.api-sports.io/football/teams/157.png" },
+  { id: 47, name: "부카요 사카", number: 7, pos: "FW", club: "아스날", nationName: "잉글랜드", nationKey: "england", img: "https://media.api-sports.io/football/teams/42.png" },
+  { id: 48, name: "올리 왓킨스", number: 19, pos: "FW", club: "아스톤 빌라", nationName: "잉글랜드", nationKey: "england", img: "https://media.api-sports.io/football/teams/66.png" },
+  { id: 49, name: "이반 토니", number: 17, pos: "FW", club: "알 아흘리", nationName: "잉글랜드", nationKey: "england", img: "https://media.api-sports.io/football/teams/4915.png" },
+  { id: 50, name: "앤서니 고든", number: 18, pos: "FW", club: "뉴캐슬", nationName: "잉글랜드", nationKey: "england", img: "https://media.api-sports.io/football/teams/34.png" },
+  { id: 51, name: "자로드 보웬", number: 20, pos: "FW", club: "웨스트햄", nationName: "잉글랜드", nationKey: "england", img: "https://media.api-sports.io/football/teams/48.png" },
+  { id: 52, name: "에베레치 에제", number: 21, pos: "FW", club: "크리스탈 팰리스", nationName: "잉글랜드", nationKey: "england", img: "https://media.api-sports.io/football/teams/52.png" },
+
+  // 3. 프랑스 대표팀 (france)
+  { id: 53, name: "마이크 메냥", number: 16, pos: "GK", club: "AC 밀란", nationName: "프랑스", nationKey: "france", img: "https://media.api-sports.io/football/teams/489.png" },
+  { id: 54, name: "브리스 삼바", number: 1, pos: "GK", club: "랑스", nationName: "프랑스", nationKey: "france", img: "https://media.api-sports.io/football/teams/116.png" },
+  { id: 55, name: "알퐁스 아레올라", number: 23, pos: "GK", club: "웨스트햄", nationName: "프랑스", nationKey: "france", img: "https://media.api-sports.io/football/teams/48.png" },
+  { id: 56, name: "윌리암 살리바", number: 4, pos: "DF", club: "아스날", nationName: "프랑스", nationKey: "france", img: "https://media.api-sports.io/football/teams/42.png" },
+  { id: 57, name: "다요 우파메카노", number: 18, pos: "DF", club: "바이에른 뮌헨", nationName: "프랑스", nationKey: "france", img: "https://media.api-sports.io/football/teams/157.png" },
+  { id: 58, name: "쥘 쿤데", number: 5, pos: "DF", club: "바르셀로나", nationName: "프랑스", nationKey: "france", img: "https://media.api-sports.io/football/teams/529.png" },
+  { id: 59, name: "테오 에르난데스", number: 22, pos: "DF", club: "AC 밀란", nationName: "프랑스", nationKey: "france", img: "https://media.api-sports.io/football/teams/489.png" },
+  { id: 60, name: "이브라히마 코나테", number: 13, pos: "DF", club: "리버풀", nationName: "프랑스", nationKey: "france", img: "https://media.api-sports.io/football/teams/40.png" },
+  { id: 61, name: "벵자맹 파바르", number: 2, pos: "DF", club: "인터 밀란", nationName: "프랑스", nationKey: "france", img: "https://media.api-sports.io/football/teams/505.png" },
+  { id: 62, name: "조나단 클라우스", number: 3, pos: "DF", club: "니스", nationName: "프랑스", nationKey: "france", img: "https://media.api-sports.io/football/teams/84.png" },
+  { id: 63, name: "페를랑 멘디", number: 21, pos: "DF", club: "레알 마드리드", nationName: "프랑스", nationKey: "france", img: "https://media.api-sports.io/football/teams/541.png" },
+  { id: 64, name: "오렐리앵 추아메니", number: 8, pos: "MF", club: "레알 마드리드", nationName: "프랑스", nationKey: "france", img: "https://media.api-sports.io/football/teams/541.png" },
+  { id: 65, name: "에두아르도 카마빙가", number: 6, pos: "MF", club: "레알 마드리드", nationName: "프랑스", nationKey: "france", img: "https://media.api-sports.io/football/teams/541.png" },
+  { id: 66, name: "은골로 캉테", number: 13, pos: "MF", club: "알 이티하드", nationName: "프랑스", nationKey: "france", img: "https://media.api-sports.io/football/teams/4824.png" },
+  { id: 67, name: "아드리앙 라비오", number: 14, pos: "MF", club: "마르세유", nationName: "프랑스", nationKey: "france", img: "https://media.api-sports.io/football/teams/81.png" },
+  { id: 68, name: "워렌 자이르-에메리", number: 19, pos: "MF", club: "PSG", nationName: "프랑스", nationKey: "france", img: "https://media.api-sports.io/football/teams/85.png" },
+  { id: 69, name: "유수프 포파나", number: 19, pos: "MF", club: "AC 밀란", nationName: "프랑스", nationKey: "france", img: "https://media.api-sports.io/football/teams/489.png" },
+  { id: 70, name: "킬리안 음바페", number: 10, pos: "FW", club: "레알 마드리드", nationName: "프랑스", nationKey: "france", img: "https://media.api-sports.io/football/teams/541.png" },
+  { id: 71, name: "앙투안 그리즈만", number: 7, pos: "FW", club: "AT 마드리드", nationName: "프랑스", nationKey: "france", img: "https://media.api-sports.io/football/teams/530.png" },
+  { id: 72, name: "우스만 뎀벨레", number: 11, pos: "FW", club: "PSG", nationName: "프랑스", nationKey: "france", img: "https://media.api-sports.io/football/teams/85.png" },
+  { id: 73, name: "마르쿠스 튀람", number: 15, pos: "FW", club: "인터 밀란", nationName: "프랑스", nationKey: "france", img: "https://media.api-sports.io/football/teams/505.png" },
+  { id: 74, name: "올리비에 지루", number: 9, pos: "FW", club: "LA FC", nationName: "프랑스", nationKey: "france", img: "https://media.api-sports.io/football/teams/11545.png" },
+  { id: 75, name: "킹슬리 코망", number: 20, pos: "FW", club: "바이에른 뮌헨", nationName: "프랑스", nationKey: "france", img: "https://media.api-sports.io/football/teams/157.png" },
+  { id: 76, name: "랑달 콜로 무아니", number: 12, pos: "FW", club: "PSG", nationName: "프랑스", nationKey: "france", img: "https://media.api-sports.io/football/teams/85.png" },
+  { id: 77, name: "브래들리 바르콜라", number: 25, pos: "FW", club: "PSG", nationName: "프랑스", nationKey: "france", img: "https://media.api-sports.io/football/teams/85.png" },
+  { id: 78, name: "크리스토퍼 은쿤쿠", number: 24, pos: "FW", club: "첼시", nationName: "프랑스", nationKey: "france", img: "https://media.api-sports.io/football/teams/49.png" },
+
+  // 4. 아르헨티나 대표팀 (argentina)
+  { id: 79, name: "에밀리아노 마르티네스", number: 23, pos: "GK", club: "아스톤 빌라", nationName: "아르헨티나", nationKey: "argentina", img: "https://media.api-sports.io/football/teams/66.png" },
+  { id: 80, name: "헤로니모 룰리", number: 1, pos: "GK", club: "마르세유", nationName: "아르헨티나", nationKey: "argentina", img: "https://media.api-sports.io/football/teams/81.png" },
+  { id: 81, name: "월터 베니테스", number: 12, pos: "GK", club: "PSV 에인트호번", nationName: "아르헨티나", nationKey: "argentina", img: "https://media.api-sports.io/football/teams/617.png" },
+  { id: 82, name: "크리스티안 로메로", number: 13, pos: "DF", club: "토트넘", nationName: "아르헨티나", nationKey: "argentina", img: "https://media.api-sports.io/football/teams/47.png" },
+  { id: 83, name: "니콜라스 오타멘디", number: 19, pos: "DF", club: "벤피카", nationName: "아르헨티나", nationKey: "argentina", img: "https://media.api-sports.io/football/teams/211.png" },
+  { id: 84, name: "리산드로 마르티네스", number: 25, pos: "DF", club: "맨체스터 유나이티드", nationName: "아르헨티나", nationKey: "argentina", img: "https://media.api-sports.io/football/teams/33.png" },
+  { id: 85, name: "나우엘 몰리나", number: 26, pos: "DF", club: "AT 마드리드", nationName: "아르헨티나", nationKey: "argentina", img: "https://media.api-sports.io/football/teams/530.png" },
+  { id: 86, name: "곤살로 몬티엘", number: 4, pos: "DF", club: "세비야", nationName: "아르헨티나", nationKey: "argentina", img: "https://media.api-sports.io/football/teams/536.png" },
+  { id: 87, name: "니콜라스 탈리아피코", number: 3, pos: "DF", club: "리옹", nationName: "아르헨티나", nationKey: "argentina", img: "https://media.api-sports.io/football/teams/80.png" },
+  { id: 88, name: "마르코스 아쿠냐", number: 8, pos: "DF", club: "리버플레이트", nationName: "아르헨티나", nationKey: "argentina", img: "https://media.api-sports.io/football/teams/1004.png" },
+  { id: 89, name: "헤르만 페첼라", number: 6, pos: "DF", club: "리버플레이트", nationName: "아르헨티나", nationKey: "argentina", img: "https://media.api-sports.io/football/teams/1004.png" },
+  { id: 90, name: "로드리고 데 파울", number: 7, pos: "MF", club: "AT 마드리드", nationName: "아르헨티나", nationKey: "argentina", img: "https://media.api-sports.io/football/teams/530.png" },
+  { id: 91, name: "엔조 페르난데스", number: 24, pos: "MF", club: "첼시", nationName: "아르헨티나", nationKey: "argentina", img: "https://media.api-sports.io/football/teams/49.png" },
+  { id: 92, name: "알렉시스 맥 알리스터", number: 20, pos: "MF", club: "리버풀", nationName: "아르헨티나", nationKey: "argentina", img: "https://media.api-sports.io/football/teams/40.png" },
+  { id: 93, name: "레안드로 파레데스", number: 5, pos: "MF", club: "AS 로마", nationName: "아르헨티나", nationKey: "argentina", img: "https://media.api-sports.io/football/teams/497.png" },
+  { id: 94, name: "조바니 로 셀소", number: 16, pos: "MF", club: "레알 베티스", nationName: "아르헨티나", nationKey: "argentina", img: "https://media.api-sports.io/football/teams/543.png" },
+  { id: 95, name: "에세키엘 팔라시우스", number: 14, pos: "MF", club: "레버쿠젠", nationName: "아르헨티나", nationKey: "argentina", img: "https://media.api-sports.io/football/teams/168.png" },
+  { id: 96, name: "기디도 로드리게스", number: 18, pos: "MF", club: "웨스트햄", nationName: "아르헨티나", nationKey: "argentina", img: "https://media.api-sports.io/football/teams/48.png" },
+  { id: 97, name: "리오넬 메시", number: 10, pos: "FW", club: "인터 마이애미", nationName: "아르헨티나", nationKey: "argentina", img: "https://media.api-sports.io/football/teams/9568.png" },
+  { id: 98, name: "라우타로 마르티네스", number: 22, pos: "FW", club: "인터 밀란", nationName: "아르헨티나", nationKey: "argentina", img: "https://media.api-sports.io/football/teams/505.png" },
+  { id: 99, name: "훌리안 알바레스", number: 9, pos: "FW", club: "AT 마드리드", nationName: "아르헨티나", nationKey: "argentina", img: "https://media.api-sports.io/football/teams/530.png" },
+  { id: 100, name: "앙힐 디 마리아", number: 11, pos: "FW", club: "벤피카", nationName: "아르헨티나", nationKey: "argentina", img: "https://media.api-sports.io/football/teams/211.png" },
+  { id: 101, name: "니콜라스 곤살레스", number: 15, pos: "FW", club: "유벤투스", nationName: "아르헨티나", nationKey: "argentina", img: "https://media.api-sports.io/football/teams/496.png" },
+  { id: 102, name: "알레한드로 가르나초", number: 17, pos: "FW", club: "맨체스터 유나이티드", nationName: "아르헨티나", nationKey: "argentina", img: "https://media.api-sports.io/football/teams/33.png" },
+  { id: 103, name: "파울로 디발라", number: 21, pos: "FW", club: "AS 로마", nationName: "아르헨티나", nationKey: "argentina", img: "https://media.api-sports.io/football/teams/497.png" },
+  { id: 104, name: "안헬 코레아", number: 16, pos: "FW", club: "AT 마드리드", nationName: "아르헨티나", nationKey: "argentina", img: "https://media.api-sports.io/football/teams/530.png" },
+
+  // 5. 브라질 대표팀 (brazil)
+  { id: 105, name: "알리송 베커", number: 1, pos: "GK", club: "리버풀", nationName: "브라질", nationKey: "brazil", img: "https://media.api-sports.io/football/teams/40.png" },
+  { id: 106, name: "에데르송", number: 23, pos: "GK", club: "맨체스터 시티", nationName: "브라질", nationKey: "brazil", img: "https://media.api-sports.io/football/teams/50.png" },
+  { id: 107, name: "벤투", number: 12, pos: "GK", club: "알 나스르", nationName: "브라질", nationKey: "brazil", img: "https://media.api-sports.io/football/teams/2939.png" },
+  { id: 108, name: "마르키뉴스", number: 4, pos: "DF", club: "PSG", nationName: "브라질", nationKey: "brazil", img: "https://media.api-sports.io/football/teams/85.png" },
+  { id: 109, name: "에데르 밀리탕", number: 3, pos: "DF", club: "레알 마드리드", nationName: "브라질", nationKey: "brazil", img: "https://media.api-sports.io/football/teams/541.png" },
+  { id: 110, name: "가브리엘 마갈량이스", number: 14, pos: "DF", club: "아스날", nationName: "브라질", nationKey: "brazil", img: "https://media.api-sports.io/football/teams/42.png" },
+  { id: 111, name: "다닐루", number: 2, pos: "DF", club: "유벤투스", nationName: "브라질", nationKey: "brazil", img: "https://media.api-sports.io/football/teams/496.png" },
+  { id: 112, name: "얀 쿠투", number: 13, pos: "DF", club: "도르트문트", nationName: "브라질", nationKey: "brazil", img: "https://media.api-sports.io/football/teams/165.png" },
+  { id: 113, name: "웬델", number: 6, pos: "DF", club: "포르투", nationName: "브라질", nationKey: "brazil", img: "https://media.api-sports.io/football/teams/212.png" },
+  { id: 114, name: "아라나", number: 16, pos: "DF", club: "아틀레치쿠 미네이루", nationName: "브라질", nationKey: "brazil", img: "https://media.api-sports.io/football/teams/1025.png" },
+  { id: 115, name: "루카스 베랄두", number: 15, pos: "DF", club: "PSG", nationName: "브라질", nationKey: "brazil", img: "https://media.api-sports.io/football/teams/85.png" },
+  { id: 116, name: "브루노 기마랑이스", number: 5, pos: "MF", club: "뉴캐슬", nationName: "브라질", nationKey: "brazil", img: "https://media.api-sports.io/football/teams/34.png" },
+  { id: 117, name: "더글라스 루이스", number: 18, pos: "MF", club: "유벤투스", nationName: "브라질", nationKey: "brazil", img: "https://media.api-sports.io/football/teams/496.png" },
+  { id: 118, name: "주앙 고메스", number: 15, pos: "MF", club: "울버햄튼", nationName: "브라질", nationKey: "brazil", img: "https://media.api-sports.io/football/teams/39.png" },
+  { id: 119, name: "루카스 파케타", number: 8, pos: "MF", club: "웨스트햄", nationName: "브라질", nationKey: "brazil", img: "https://media.api-sports.io/football/teams/48.png" },
+  { id: 120, name: "페레이라", number: 19, pos: "MF", club: "풀럼", nationName: "브라질", nationKey: "brazil", img: "https://media.api-sports.io/football/teams/46.png" },
+  { id: 121, name: "에데르송 실바", number: 21, pos: "MF", club: "아탈란타", nationName: "브라질", nationKey: "brazil", img: "https://media.api-sports.io/football/teams/499.png" },
+  { id: 122, name: "비니시우스 Jr.", number: 7, pos: "FW", club: "레알 마드리드", nationName: "브라질", nationKey: "brazil", img: "https://media.api-sports.io/football/teams/541.png" },
+  { id: 123, name: "호드리구", number: 10, pos: "FW", club: "레알 마드리드", nationName: "브라질", nationKey: "brazil", img: "https://media.api-sports.io/football/teams/541.png" },
+  { id: 124, name: "엔드릭", number: 9, pos: "FW", club: "레알 마드리드", nationName: "브라질", nationKey: "brazil", img: "https://media.api-sports.io/football/teams/541.png" },
+  { id: 125, name: "하피냐", number: 11, pos: "FW", club: "바르셀로나", nationName: "브라질", nationKey: "brazil", img: "https://media.api-sports.io/football/teams/529.png" },
+  { id: 126, name: "마르티네리", number: 22, pos: "FW", club: "아스날", nationName: "브라질", nationKey: "brazil", img: "https://media.api-sports.io/football/teams/42.png" },
+  { id: 127, name: "사비뉴", number: 20, pos: "FW", club: "맨체스터 시티", nationName: "브라질", nationKey: "brazil", img: "https://media.api-sports.io/football/teams/50.png" },
+  { id: 128, name: "에바니우송", number: 19, pos: "FW", club: "본머스", nationName: "브라질", nationKey: "brazil", img: "https://media.api-sports.io/football/teams/35.png" },
+  { id: 129, name: "페드로", number: 21, pos: "FW", club: "플라멩구", nationName: "브라질", nationKey: "brazil", img: "https://media.api-sports.io/football/teams/1024.png" },
+  { id: 130, name: "네이마르", number: 10, pos: "FW", club: "알 힐랄", nationName: "브라질", nationKey: "brazil", img: "https://media.api-sports.io/football/teams/2936.png" },
+
+  // 6. 독일 대표팀 (germany)
+  { id: 131, name: "테어 슈테겐", number: 1, pos: "GK", club: "바르셀로나", nationName: "독일", nationKey: "germany", img: "https://media.api-sports.io/football/teams/529.png" },
+  { id: 132, name: "올리버 바우만", number: 12, pos: "GK", club: "호펜하임", nationName: "독일", nationKey: "germany", img: "https://media.api-sports.io/football/teams/167.png" },
+  { id: 133, name: "알렉산더 뉴벨", number: 22, pos: "GK", club: "슈투트가르트", nationName: "독일", nationKey: "germany", img: "https://media.api-sports.io/football/teams/172.png" },
+  { id: 134, name: "안토니오 뤼디거", number: 2, pos: "DF", club: "레알 마드리드", nationName: "독일", nationKey: "germany", img: "https://media.api-sports.io/football/teams/541.png" },
+  { id: 135, name: "조나단 타", number: 4, pos: "DF", club: "레버쿠젠", nationName: "독일", nationKey: "germany", img: "https://media.api-sports.io/football/teams/168.png" },
+  { id: 136, name: "니코 슐로터벡", number: 15, pos: "DF", club: "도르트문트", nationName: "독일", nationKey: "germany", img: "https://media.api-sports.io/football/teams/165.png" },
+  { id: 137, name: "다비트 라움", number: 3, pos: "DF", club: "라이프치히", nationName: "독일", nationKey: "germany", img: "https://media.api-sports.io/football/teams/173.png" },
+  { id: 138, name: "요주아 키미히", number: 6, pos: "DF", club: "바이에른 뮌헨", nationName: "독일", nationKey: "germany", img: "https://media.api-sports.io/football/teams/157.png" },
+  { id: 139, name: "미텔슈테트", number: 18, pos: "DF", club: "슈투트가르트", nationName: "독일", nationKey: "germany", img: "https://media.api-sports.io/football/teams/172.png" },
+  { id: 140, name: "발데마르 안톤", number: 5, pos: "DF", club: "도르트문트", nationName: "독일", nationKey: "germany", img: "https://media.api-sports.io/football/teams/165.png" },
+  { id: 141, name: "벤자민 헨리히스", number: 20, pos: "DF", club: "라이프치히", nationName: "독일", nationKey: "germany", img: "https://media.api-sports.io/football/teams/173.png" },
+  { id: 142, name: "플로리안 비르츠", number: 10, pos: "MF", club: "레버쿠젠", nationName: "독일", nationKey: "germany", img: "https://media.api-sports.io/football/teams/168.png" },
+  { id: 143, name: "자말 무시알라", number: 42, pos: "MF", club: "바이에른 뮌헨", nationName: "독일", nationKey: "germany", img: "https://media.api-sports.io/football/teams/157.png" },
+  { id: 144, name: "일카이 귄도안", number: 21, pos: "MF", club: "맨체스터 시티", nationName: "독일", nationKey: "germany", img: "https://media.api-sports.io/football/teams/50.png" },
+  { id: 145, name: "파스칼 그로스", number: 5, pos: "MF", club: "도르트문트", nationName: "독일", nationKey: "germany", img: "https://media.api-sports.io/football/teams/165.png" },
+  { id: 146, name: "로베르트 안드리히", number: 23, pos: "MF", club: "레버쿠젠", nationName: "독일", nationKey: "germany", img: "https://media.api-sports.io/football/teams/168.png" },
+  { id: 147, name: "파블로비치", number: 16, pos: "MF", club: "바이에른 뮌헨", nationName: "독일", nationKey: "germany", img: "https://media.api-sports.io/football/teams/157.png" },
+  { id: 148, name: "안젤로 슈틸러", number: 8, pos: "MF", club: "슈투트가르트", nationName: "독일", nationKey: "germany", img: "https://media.api-sports.io/football/teams/172.png" },
+  { id: 149, name: "카이 하베르츠", number: 7, pos: "FW", club: "아스날", nationName: "독일", nationKey: "germany", img: "https://media.api-sports.io/football/teams/42.png" },
+  { id: 150, name: "르로이 자네", number: 19, pos: "FW", club: "바이에른 뮌헨", nationName: "독일", nationKey: "germany", img: "https://media.api-sports.io/football/teams/157.png" },
+  { id: 151, name: "니클라스 퓔크루크", number: 9, pos: "FW", club: "웨스트햄", nationName: "독일", nationKey: "germany", img: "https://media.api-sports.io/football/teams/48.png" },
+  { id: 152, name: "토마스 뮐러", number: 13, pos: "FW", club: "바이에른 뮌헨", nationName: "독일", nationKey: "germany", img: "https://media.api-sports.io/football/teams/157.png" },
+  { id: 153, name: "데니즈 운다브", number: 26, pos: "FW", club: "슈투트가르트", nationName: "독일", nationKey: "germany", img: "https://media.api-sports.io/football/teams/172.png" },
+  { id: 154, name: "세르주 그나브리", number: 11, pos: "FW", club: "바이에른 뮌헨", nationName: "독일", nationKey: "germany", img: "https://media.api-sports.io/football/teams/157.png" },
+  { id: 155, name: "크리스 피리히", number: 25, pos: "FW", club: "슈투트가르트", nationName: "독일", nationKey: "germany", img: "https://media.api-sports.io/football/teams/172.png" },
+  { id: 156, name: "막시밀리안 바이어", number: 14, pos: "FW", club: "도르트문트", nationName: "독일", nationKey: "germany", img: "https://media.api-sports.io/football/teams/165.png" },
+
+  // 7. 일본 대표팀 (japan)
+  { id: 157, name: "스즈키 자이온", number: 1, pos: "GK", club: "파르마", nationName: "일본", nationKey: "japan", img: "https://media.api-sports.io/football/teams/523.png" },
+  { id: 158, name: "오사코 케이스케", number: 12, pos: "GK", club: "히로시마", nationName: "일본", nationKey: "japan", img: "https://media.api-sports.io/football/teams/3491.png" },
+  { id: 159, name: "타니 코세이", number: 23, pos: "GK", club: "마치다 젤비아", nationName: "일본", nationKey: "japan", img: "https://media.api-sports.io/football/teams/9826.png" },
+  { id: 160, name: "이타쿠라 코", number: 4, pos: "DF", club: "묀헨글라트바흐", nationName: "일본", nationKey: "japan", img: "https://media.api-sports.io/football/teams/163.png" },
+  { id: 161, name: "타니구치 쇼고", number: 3, pos: "DF", club: "신트트라위던", nationName: "일본", nationKey: "japan", img: "https://media.api-sports.io/football/teams/742.png" },
+  { id: 162, name: "마치다 코키", number: 16, pos: "DF", club: "루아얄 위니옹", nationName: "일본", nationKey: "japan", img: "https://media.api-sports.io/football/teams/734.png" },
+  { id: 163, name: "스가와라 유키나리", number: 2, pos: "DF", club: "사우스햄튼", nationName: "일본", nationKey: "japan", img: "https://media.api-sports.io/football/teams/41.png" },
+  { id: 164, name: "하프너 다이키", number: 22, pos: "DF", club: "코르트레이크", nationName: "일본", nationKey: "japan", img: "https://media.api-sports.io/football/teams/264.png" },
+  { id: 165, name: "타카하시 소야", number: 21, pos: "DF", club: "유니온 베를린", nationName: "일본", nationKey: "japan", img: "https://media.api-sports.io/football/teams/182.png" },
+  { id: 166, name: "세코 아유무", number: 5, pos: "DF", club: "그라스호퍼", nationName: "일본", nationKey: "japan", img: "https://media.api-sports.io/football/teams/518.png" },
+  { id: 167, name: "나가토모 유토", number: 55, pos: "DF", club: "FC 도쿄", nationName: "일본", nationKey: "japan", img: "https://media.api-sports.io/football/teams/3496.png" },
+  { id: 168, name: "엔도 와타루", number: 6, pos: "MF", club: "리버풀", nationName: "일본", nationKey: "japan", img: "https://media.api-sports.io/football/teams/40.png" },
+  { id: 169, name: "쿠보 타케후사", number: 20, pos: "MF", club: "레알 소시에다드", nationName: "일본", nationKey: "japan", img: "https://media.api-sports.io/football/teams/548.png" },
+  { id: 170, name: "모리타 히데마사", number: 5, pos: "MF", club: "스포르팅 CP", nationName: "일본", nationKey: "japan", img: "https://media.api-sports.io/football/teams/228.png" },
+  { id: 171, name: "카마다 다이치", number: 15, pos: "MF", club: "크리스탈 팰리스", nationName: "일본", nationKey: "japan", img: "https://media.api-sports.io/football/teams/52.png" },
+  { id: 172, name: "미나미노 타쿠미", number: 8, pos: "MF", club: "AS 모나코", nationName: "일본", nationKey: "japan", img: "https://media.api-sports.io/football/teams/91.png" },
+  { id: 173, name: "도안 리츠", number: 10, pos: "MF", club: "프라이부르크", nationName: "일본", nationKey: "japan", img: "https://media.api-sports.io/football/teams/160.png" },
+  { id: 174, name: "타나카 아오", number: 17, pos: "MF", club: "리즈 유나이티드", nationName: "일본", nationKey: "japan", img: "https://media.api-sports.io/football/teams/63.png" },
+  { id: 175, name: "하타테 레오", number: 21, pos: "MF", club: "셀틱", nationName: "일본", nationKey: "japan", img: "https://media.api-sports.io/football/teams/247.png" },
+  { id: 176, name: "미토마 카오루", number: 7, pos: "FW", club: "브라이튼", nationName: "일본", nationKey: "japan", img: "https://media.api-sports.io/football/teams/51.png" },
+  { id: 177, name: "우에다 아야세", number: 9, pos: "FW", club: "페예노르트", nationName: "일본", nationKey: "japan", img: "https://media.api-sports.io/football/teams/610.png" },
+  { id: 178, name: "마에다 다이젠", number: 11, pos: "FW", club: "셀틱", nationName: "일본", nationKey: "japan", img: "https://media.api-sports.io/football/teams/247.png" },
+  { id: 179, name: "나카무라 케이토", number: 13, pos: "FW", club: "랭스", nationName: "일본", nationKey: "japan", img: "https://media.api-sports.io/football/teams/96.png" },
+  { id: 180, name: "오가와 코키", number: 19, pos: "FW", club: "네이메헌", nationName: "일본", nationKey: "japan", img: "https://media.api-sports.io/football/teams/666.png" },
+  { id: 181, name: "아사노 타쿠마", number: 18, pos: "FW", club: "마요르카", nationName: "일본", nationKey: "japan", img: "https://media.api-sports.io/football/teams/539.png" },
+  { id: 182, name: "이토 준야", number: 14, pos: "FW", club: "랭스", nationName: "일본", nationKey: "japan", img: "https://media.api-sports.io/football/teams/96.png" }
+];
+
+let unlockedPlayers = new Set();
+let score = 0;
+let clearedCount = 0;
+let correctAnswer;
+let currentQuestionPlayer; 
+let isClickable = true;
+let currentDifficulty = 'easy';
+
+function setDifficulty(diff, btnElement) {
+  currentDifficulty = diff;
+  document.querySelectorAll('.diff-btn').forEach(btn => btn.classList.remove('active'));
+  btnElement.classList.add('active');
+}
+
+function startGame() {
+  if (typeof players === 'undefined' || players.length === 0) {
+    alert("선수 데이터 명단을 로드할 수 없습니다!");
+    return;
+  }
+  document.getElementById('startScreen').classList.add('hidden');
+  document.getElementById('playScreen').classList.remove('hidden');
+  document.getElementById('menuBtn').classList.remove('hidden');
+  document.getElementById('totalCount').textContent = players.length;
+  
+  initModalStructure();
+  makeQuestion();
+  updateModalList();
+}
+
+function generateMathQuestion(targetNumber) {
+  let expression = "";
+  if (currentDifficulty === 'easy') {
+    let n1 = Math.floor(Math.random() * 20) + 1;
+    let n2 = targetNumber - n1;
+    expression = n2 >= 0 ? `${n1} + ${n2}` : `${targetNumber + Math.abs(n2)} - ${Math.abs(n2)}`;
+  } else if (currentDifficulty === 'normal') {
+    let factor = Math.floor(Math.random() * 4) + 2;
+    let base = Math.floor(Math.random() * 10) + 5;
+    let product = factor * base;
+    let diff = product - targetNumber;
+    expression = `(${factor} × ${base}) - ${diff}`;
+  } else {
+    let n1 = Math.floor(Math.random() * 12) + 8;
+    let n2 = Math.floor(Math.random() * 3) + 2;
+    let remainder = (n1 * n2) - targetNumber;
+    let sub1 = Math.floor(Math.random() * 8) + 2;
+    let sub2 = remainder + sub1;
+    expression = `(${n1} × ${n2}) - (${sub2} - ${sub1})`;
+  }
+  return expression;
+}
+
+function makeQuestion() {
+  isClickable = true;
+  currentQuestionPlayer = players[Math.floor(Math.random() * players.length)];
+  correctAnswer = currentQuestionPlayer.number; 
+
+  document.getElementById('pName').textContent = currentQuestionPlayer.name;
+  document.getElementById('pClub').textContent = currentQuestionPlayer.club;
+  document.getElementById('pPos').textContent = currentQuestionPlayer.pos;
+  document.getElementById('pNation').textContent = `🏆 ${currentQuestionPlayer.nationName} 대표팀`;
+  
+  const imgElement = document.getElementById('pImg');
+  imgElement.src = currentQuestionPlayer.img;
+  
+  // 이미지 로딩 에러 시 디폴트 축구공 처리
+  imgElement.onerror = function() {
+    this.src = "data:image/svg+xml;utf8,<svg xmlns='http://www.w3.org/2000/svg' width='100' height='100'><text y='65' x='10' font-size='55'>⚽</text></svg>";
+  };
+
+  const mathFormula = generateMathQuestion(correctAnswer);
+  document.getElementById('mathQuestion').innerHTML = `
+    <strong>${currentQuestionPlayer.name}</strong> 선수의 등번호 수식 정답은?<br>
+    <span style="font-size: 26px; color:#00ff88; display:inline-block; margin-top:10px;">${mathFormula} = ?</span>
+  `;
+
+  let answers = [correctAnswer];
+  while (answers.length < 4) {
+    let wrong = correctAnswer + Math.floor(Math.random() * 15 - 7);
+    if (wrong > 0 && wrong <= 99 && !answers.includes(wrong)) {
+      answers.push(wrong);
+    }
+  }
+  answers.sort(() => Math.random() - 0.5);
+
+  let choicesDiv = document.getElementById('choices');
+  choicesDiv.innerHTML = '';
+
+  answers.forEach(ans => {
+    let btn = document.createElement('button');
+    btn.className = 'choice';
+    btn.textContent = ans;
+    btn.dataset.value = ans;
+    btn.onclick = () => checkAnswer(btn, ans);
+    choicesDiv.appendChild(btn);
+  });
+}
+
+function checkAnswer(button, answer) {
+  if (!isClickable) return;
+  isClickable = false;
+
+  if (answer === correctAnswer) {
+    score += 100;
+    button.classList.add('correct');
+    if(!unlockedPlayers.has(currentQuestionPlayer.id)){
+      unlockedPlayers.add(currentQuestionPlayer.id);
+      clearedCount = unlockedPlayers.size;
+      document.getElementById('clearedCount').textContent = clearedCount;
+      updateModalList();
+    }
+  } else {
+    button.classList.add('wrong');
+    document.querySelectorAll('.choices button').forEach(btn => {
+      if (parseInt(btn.dataset.value) === correctAnswer) btn.classList.add('correct');
+    });
+  }
+  document.getElementById('score').textContent = score;
+  setTimeout(makeQuestion, 1500);
+}
+
+function initModalStructure() {
+  const container = document.getElementById('modalNationContainer');
+  container.innerHTML = '';
+  const uniqueNations = {};
+  players.forEach(p => {
+    if (!uniqueNations[p.nationKey]) uniqueNations[p.nationKey] = { name: p.nationName, key: p.nationKey };
+  });
+  for (let key in uniqueNations) {
+    let group = document.createElement('div');
+    group.className = 'nation-group';
+    group.innerHTML = `
+      <div class="nation-name">${uniqueNations[key].name}</div>
+      <div class="grid-list" id="list-${uniqueNations[key].key}"></div>
+    `;
+    container.appendChild(group);
+  }
+}
+
+function updateModalList() {
+  const uniqueKeys = [...new Set(players.map(p => p.nationKey))];
+  uniqueKeys.forEach(nation => {
+    let listDiv = document.getElementById(`list-${nation}`);
+    if (!listDiv) return;
+    listDiv.innerHTML = '';
+    players.filter(p => p.nationKey === nation).forEach(p => {
+      let item = document.createElement('div');
+      if (unlockedPlayers.has(p.id)) {
+        item.className = `list-item unlocked ${p.nationKey}`;
+        item.innerHTML = `<span style="font-size:9px; opacity:0.8;">No.${p.number}</span><span style="font-size:12px; font-weight:900;">${p.name}</span>`;
+      } else {
+        item.className = 'locked';
+        item.innerHTML = `<span class="locked-icon">?</span>`;
+      }
+      listDiv.appendChild(item);
+    });
+  });
+}
+
+function openModal() {
+  document.getElementById('listModal').classList.remove('hidden');
+}
+
+function closeModal() {
+  document.getElementById('listModal').classList.add('hidden');
+}
+</script>
+</body>
+</html>
